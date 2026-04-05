@@ -3,12 +3,26 @@ from ..config import settings
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
-# Model routing: use cheap models for simple tasks, strong models for synthesis
+# Model routing: cheap models for high-volume tasks, strong models for synthesis.
+# All models support tool calling via OpenRouter's OpenAI-compatible API.
 MODEL_ROUTING = {
-    "synthesis": "anthropic/claude-3-haiku",
-    "extraction": "google/gemini-flash-1.5",
-    "summarization": "meta-llama/llama-3.1-70b-instruct:free",
+    # All tasks — Qwen3.6 Plus is free and supports tool calling
+    "synthesis": "qwen/qwen3.6-plus:free",
+    "extraction": "qwen/qwen3.6-plus:free",
+    "summarization": "qwen/qwen3.6-plus:free",
+    "research": "qwen/qwen3.6-plus:free",      # supports function calling
+    "verification": "qwen/qwen3.6-plus:free",  # supports JSON structured output
 }
+
+_HEADERS = {
+    "Content-Type": "application/json",
+    "HTTP-Referer": "http://localhost:3000",
+    "X-Title": "Meridian Research Engine",
+}
+
+
+def _auth_headers() -> dict:
+    return {**_HEADERS, "Authorization": f"Bearer {settings.openrouter_api_key}"}
 
 
 async def stream_completion(
@@ -25,12 +39,7 @@ async def stream_completion(
         async with client.stream(
             "POST",
             f"{OPENROUTER_BASE_URL}/chat/completions",
-            headers={
-                "Authorization": f"Bearer {settings.openrouter_api_key}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "http://localhost:3000",
-                "X-Title": "Meridian Research Engine",
-            },
+            headers=_auth_headers(),
             json={
                 "model": model_id,
                 "messages": messages,
@@ -56,11 +65,35 @@ async def complete(
     async with httpx.AsyncClient(timeout=60.0) as client:
         response = await client.post(
             f"{OPENROUTER_BASE_URL}/chat/completions",
-            headers={
-                "Authorization": f"Bearer {settings.openrouter_api_key}",
-                "Content-Type": "application/json",
-            },
+            headers=_auth_headers(),
             json={"model": model_id, "messages": messages},
         )
         response.raise_for_status()
         return response.json()["choices"][0]["message"]["content"]
+
+
+async def complete_with_tools(
+    messages: list[dict],
+    tools: list[dict],
+    model: str = "research",
+) -> dict:
+    """
+    Call OpenRouter with tool definitions (function calling).
+    Returns the assistant message dict, which may contain 'tool_calls'.
+    Uses OpenAI-compatible tool calling format supported by OpenRouter.
+    """
+    model_id = MODEL_ROUTING.get(model, model)
+
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        response = await client.post(
+            f"{OPENROUTER_BASE_URL}/chat/completions",
+            headers=_auth_headers(),
+            json={
+                "model": model_id,
+                "messages": messages,
+                "tools": tools,
+                "tool_choice": "auto",
+            },
+        )
+        response.raise_for_status()
+        return response.json()["choices"][0]["message"]

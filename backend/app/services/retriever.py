@@ -23,11 +23,11 @@ async def retrieve_relevant_chunks(
             dc.chunk_index,
             d.filename,
             d.id as document_id,
-            1 - (dc.embedding <=> :embedding::vector) AS similarity
+            1 - (dc.embedding <=> CAST(:embedding AS vector)) AS similarity
         FROM document_chunks dc
         JOIN documents d ON d.id = dc.document_id
         WHERE dc.embedding IS NOT NULL
-        ORDER BY dc.embedding <=> :embedding::vector
+        ORDER BY dc.embedding <=> CAST(:embedding AS vector)
         LIMIT :top_k
     """)
 

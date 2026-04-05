@@ -17,6 +17,8 @@ interface Props {
 }
 
 export default function AnswerDisplay({ answer, sources, isStreaming, error }: Props) {
+  if (!answer && !isStreaming && !error) return null;
+
   if (error) {
     return (
       <div className="bg-red-950 border border-red-800 rounded-lg p-4">

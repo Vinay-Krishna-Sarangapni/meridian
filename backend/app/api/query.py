@@ -67,16 +67,19 @@ async def query_stream(
     async def event_stream():
         yield f"data: {json.dumps({'type': 'sources', 'sources': sources})}\n\n"
 
-        async for raw_chunk in stream_completion(messages, model="synthesis"):
-            try:
-                data = json.loads(raw_chunk)
-                delta = (
-                    data.get("choices", [{}])[0].get("delta", {}).get("content", "")
-                )
-                if delta:
-                    yield f"data: {json.dumps({'type': 'chunk', 'content': delta})}\n\n"
-            except (json.JSONDecodeError, KeyError, IndexError):
-                continue
+        try:
+            async for raw_chunk in stream_completion(messages, model="synthesis"):
+                try:
+                    data = json.loads(raw_chunk)
+                    delta = (
+                        data.get("choices", [{}])[0].get("delta", {}).get("content", "")
+                    )
+                    if delta:
+                        yield f"data: {json.dumps({'type': 'chunk', 'content': delta})}\n\n"
+                except (json.JSONDecodeError, KeyError, IndexError):
+                    continue
+        except Exception as e:
+            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
 
         yield f"data: {json.dumps({'type': 'done'})}\n\n"
 

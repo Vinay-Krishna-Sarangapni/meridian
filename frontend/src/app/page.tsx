@@ -47,14 +47,12 @@ export default function Home() {
         {/* Right: Query + Answer */}
         <div className="space-y-4">
           <QueryInput onSubmit={askQuestion} isLoading={isStreaming} />
-          {(answer || isStreaming || error) && (
-            <AnswerDisplay
-              answer={answer}
-              sources={sources}
-              isStreaming={isStreaming}
-              error={error}
-            />
-          )}
+          <AnswerDisplay
+            answer={answer}
+            sources={sources}
+            isStreaming={isStreaming}
+            error={error}
+          />
         </div>
       </div>
     </main>

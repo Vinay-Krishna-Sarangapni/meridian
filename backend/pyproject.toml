@@ -4,21 +4,37 @@ build-backend = "hatchling.build"
 
 [project]
 name = "meridian-backend"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.12"
 dependencies = [
+    # Web framework
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
+    # Database
     "sqlalchemy[asyncio]>=2.0.0",
     "asyncpg>=0.30.0",
     "pgvector>=0.3.6",
     "alembic>=1.14.0",
+    # Config & validation
     "pydantic-settings>=2.6.0",
     "python-multipart>=0.0.12",
+    # HTTP client
     "httpx>=0.28.0",
+    # ML / embeddings
     "sentence-transformers>=3.3.0",
+    # PDF processing
     "pymupdf>=1.25.0",
+    # Text splitting
     "langchain-text-splitters>=0.3.0",
+    # Phase 2: Agent pipeline
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
+    # Phase 2: Task queue & pub/sub
+    "redis[asyncio]>=5.0.0",
+    "arq>=0.26.0",
+    # Phase 2: Research tools
+    "duckduckgo-search>=7.0.0",
+    "beautifulsoup4>=4.12.0",
 ]
 
 [project.optional-dependencies]

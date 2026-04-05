@@ -28,7 +28,7 @@ export function useStreamingAnswer(): UseStreamingAnswerReturn {
     setIsStreaming(true);
 
     try {
-      const response = await fetch("/api/query/stream", {
+      const response = await fetch("http://localhost:8000/query/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query }),
@@ -57,6 +57,7 @@ export function useStreamingAnswer(): UseStreamingAnswerReturn {
             const data = JSON.parse(line.slice(6));
             if (data.type === "sources") setSources(data.sources);
             if (data.type === "chunk") setAnswer((prev) => prev + data.content);
+            if (data.type === "error") setError(data.message);
             if (data.type === "done") setIsStreaming(false);
           } catch {
             // Skip malformed lines
